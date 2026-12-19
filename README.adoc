@@ -55,9 +55,14 @@ The `PersonForm` class has two attributes: `name` and `age`. It is flagged with 
 standard validation annotations:
 
 - `@Size(min=2, max=30)`: Allows names between 2 and 30 characters long.
-- `@NotNull`: Does not allow a null value, which is what Spring MVC generates if the entry
-is empty.
+- `@NotNull`: Rejects a null value. If the request omits the `name` parameter, the
+  form's `name` remains null.
 - `@Min(18)`: Does not allow the age to be less than 18.
+
+Submitting an empty name field sends `name=`, which Spring MVC binds to an empty
+string. That value fails `@Size` because its length is zero. A name of two spaces
+passes both constraints. To reject names that contain only whitespace, use
+`@NotBlank` on `name` along with `@Size`.
 
 In addition to that, you can also see getters and setters for `name` and `age` and a
 convenient `toString()` method.
