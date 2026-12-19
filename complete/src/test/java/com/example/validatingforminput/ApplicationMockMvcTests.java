@@ -37,12 +37,32 @@ public class ApplicationMockMvcTests {
 	private MockMvc mockMvc;
 
 	@Test
-	public void checkPersonInfoWhenNameMissingNameThenFailure() throws Exception {
+	public void checkPersonInfoWhenNameMissingThenFailure() throws Exception {
 		MockHttpServletRequestBuilder createPerson = post("/")
 				.param("age", "20");
 
 		mockMvc.perform(createPerson)
-			.andExpect(model().hasErrors());
+			.andExpect(model().attributeHasFieldErrorCode("personForm", "name", "NotNull"));
+	}
+
+	@Test
+	public void checkPersonInfoWhenNameEmptyThenFailure() throws Exception {
+		MockHttpServletRequestBuilder createPerson = post("/")
+				.param("name", "")
+				.param("age", "20");
+
+		mockMvc.perform(createPerson)
+			.andExpect(model().attributeHasFieldErrorCode("personForm", "name", "Size"));
+	}
+
+	@Test
+	public void checkPersonInfoWhenNameContainsTwoSpacesThenSuccess() throws Exception {
+		MockHttpServletRequestBuilder createPerson = post("/")
+				.param("name", "  ")
+				.param("age", "20");
+
+		mockMvc.perform(createPerson)
+			.andExpect(model().hasNoErrors());
 	}
 
 	@Test
